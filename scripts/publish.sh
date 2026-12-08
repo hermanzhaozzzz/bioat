@@ -39,6 +39,12 @@ run_grayskull_pypi() {
   local output_dir="$2"
   local grayskull_bin
   local grayskull_python
+  local grayskull_args=(pypi "$package_name" --output "$output_dir")
+
+  # Keep meta.yaml output; Grayskull 3.2 defaults to the V1 recipe format.
+  if grayskull pypi --help | grep -- '--no-use-v1-format' >/dev/null; then
+    grayskull_args+=(--no-use-v1-format)
+  fi
 
   grayskull_bin="$(command -v grayskull)"
   grayskull_python="$(head -n 1 "$grayskull_bin" | sed 's/^#!//')"
@@ -46,7 +52,7 @@ run_grayskull_pypi() {
   if [[ -x "$grayskull_python" ]]; then
     # grayskull 3.1.0 can fail when api.opensource.org returns a non-JSON
     # response with HTTP 200. Use grayskull's bundled license cache instead.
-    "$grayskull_python" - "$package_name" "$output_dir" <<'PY'
+    "$grayskull_python" - "${grayskull_args[@]}" <<'PY'
 import sys
 
 from grayskull.license import discovery
@@ -72,11 +78,11 @@ def get_short_license_id(name):
 
 discovery.get_opensource_license_data = discovery.read_licence_cache
 discovery.get_short_license_id = get_short_license_id
-sys.argv = ["grayskull", "pypi", sys.argv[1], "--output", sys.argv[2]]
+sys.argv = ["grayskull", *sys.argv[1:]]
 raise SystemExit(main())
 PY
   else
-    grayskull pypi "$package_name" --output "$output_dir"
+    grayskull "${grayskull_args[@]}"
   fi
 }
 
