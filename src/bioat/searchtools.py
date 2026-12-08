@@ -49,6 +49,7 @@ class SearchTools:
                 e.g., "'exact keyword'".
             output (str, optional): Output file path. Supported formats: .csv, .tsv, .xls, .xlsx.
                 Default is None, which means no output and only print the table in the console.
+                CLI alias: -o. Explicit --output takes precedence over -o.
             sort_by (str): Column to sort the result by, such as "Citations" or "CitePerYear". Default is "CitePerYear".
             n_results (int): Number of search results to retrieve. Default is 100.
 
@@ -60,6 +61,9 @@ class SearchTools:
         Returns:
             None. Prints the table and optionally saves or plots it.
         """
+        if output is None:
+            output = kwargs.pop("o", None)
+
         lm.set_names(func_name="google_scholar")
         lm.set_level(log_level)
         lm.logger.info("Run google scholar search...")
