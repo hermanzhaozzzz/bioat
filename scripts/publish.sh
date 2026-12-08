@@ -233,8 +233,8 @@ cp "$META_YAML" "${FEEDSTOCK_DIR}/recipe/meta.yaml"
 #            完成与提示                 #
 ########################################
 echo "✅ 已推送分支：${PACKAGE_NAME}-feedstock:${VERSION}"
-echo "下一步：到 GitHub 上创建 PR："
-echo "  base：conda-forge/${PACKAGE_NAME}-feedstock 的 main"
-echo "  compare：你的 fork ${PACKAGE_NAME}-feedstock 的 ${VERSION}"
+FORK_PATH="${FEEDSTOCK_GIT#*github.com[:/]}"
+echo "点击链接创建 PR："
+echo "https://github.com/conda-forge/${PACKAGE_NAME}-feedstock/compare/main...${FORK_PATH%%/*}:${VERSION}?expand=1"
 echo "创建 PR 后在评论中 @conda-forge-admin, please rerender"
 echo "CI 通过后合并即可。"
